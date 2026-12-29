@@ -1,0 +1,294 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-29T05:34:06Z",
+  "crs": "EPSG:4326 (WGS 84), longitude/latitude, GeoJSON axis order [lon, lat]",
+  "source": "OpenStreetMap",
+  "copyright": "© OpenStreetMap contributors",
+  "license": "ODbL 1.0",
+  "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution_url": "https://www.openstreetmap.org/copyright",
+  "osm_base_utc": "2026-12-28T20:36:08Z",
+  "download_info_file": "data/download_info.json",
+  "raw_osm_file": "data/osm/szu_yuehai_campus.osm",
+  "combined_geojson_file": "data/geojson/szu_yuehai_all.geojson",
+  "extraction_bbox": {
+    "south": 22.528243,
+    "west": 113.923433,
+    "north": 22.543542,
+    "east": 113.939867,
+    "padding_m": 150
+  },
+  "campus": {
+    "main": {
+      "osm_type": "relation",
+      "osm_id": 13900447,
+      "name": "深圳大学(粤海校区)",
+      "bbox": [
+        113.9248914,
+        22.5295993,
+        113.938408,
+        22.5421858
+      ],
+      "area_m2": 1105112.2,
+      "boundary_role": "main_campus"
+    },
+    "subcampus": {
+      "osm_type": "way",
+      "osm_id": 1037951940,
+      "name": "深圳大学（沧海校区）",
+      "bbox": [
+        113.930856,
+        22.5282506,
+        113.9382373,
+        22.5347728
+      ],
+      "area_m2": 231046.4,
+      "boundary_role": "subcampus"
+    }
+  },
+  "layer_order": [
+    "campus_boundary",
+    "buildings",
+    "building_parts",
+    "roads",
+    "pedestrian_areas",
+    "water",
+    "green",
+    "sports",
+    "landuse",
+    "barriers",
+    "gates",
+    "transit",
+    "pois",
+    "misc"
+  ],
+  "layers": {
+    "campus_boundary": {
+      "file": "data/geojson/layers/campus_boundary.geojson",
+      "description": "校园范围：粤海校区主边界（relation 13900447）及沧海校区范围（way 1037951940）。",
+      "feature_count": 2,
+      "geometry_types": {
+        "Polygon": 2
+      },
+      "bbox": [
+        113.9248914,
+        22.5282506,
+        113.938408,
+        22.5421858
+      ]
+    },
+    "buildings": {
+      "file": "data/geojson/layers/buildings.geojson",
+      "description": "建筑主体轮廓（含带名称的多边形建筑）；不含 building:part 和重复的 type=building 轮廓成员。",
+      "feature_count": 334,
+      "geometry_types": {
+        "MultiPolygon": 1,
+        "Polygon": 333
+      },
+      "bbox": [
+        113.9232165,
+        22.5273424,
+        113.9458821,
+        22.5444405
+      ]
+    },
+    "building_parts": {
+      "file": "data/geojson/layers/building_parts.geojson",
+      "description": "OSM building:part 建筑细部轮廓，供三维或精细化展示使用，默认不要叠画在建筑主体上。",
+      "feature_count": 48,
+      "geometry_types": {
+        "Polygon": 48
+      },
+      "bbox": [
+        113.9232165,
+        22.528082,
+        113.9395594,
+        22.5441426
+      ]
+    },
+    "roads": {
+      "file": "data/geojson/layers/roads.geojson",
+      "description": "道路和步行线路，包括车行道、人行道、台阶、路径等 highway=* 线要素。",
+      "feature_count": 846,
+      "geometry_types": {
+        "LineString": 846
+      },
+      "bbox": [
+        113.9194568,
+        22.5248986,
+        113.9480564,
+        22.5526867
+      ]
+    },
+    "pedestrian_areas": {
+      "file": "data/geojson/layers/pedestrian_areas.geojson",
+      "description": "面状步行广场/步行区（highway=pedestrian + area=yes 或对应 multipolygon）。",
+      "feature_count": 26,
+      "geometry_types": {
+        "Polygon": 26
+      },
+      "bbox": [
+        113.923464,
+        22.529627,
+        113.9333348,
+        22.5426467
+      ]
+    },
+    "water": {
+      "file": "data/geojson/layers/water.geojson",
+      "description": "湖泊、水池、喷泉等面要素及 waterway 线要素。",
+      "feature_count": 11,
+      "geometry_types": {
+        "Polygon": 11
+      },
+      "bbox": [
+        113.9249944,
+        22.5315915,
+        113.9308954,
+        22.5431693
+      ]
+    },
+    "green": {
+      "file": "data/geojson/layers/green.geojson",
+      "description": "林地、草地、公园、花园等绿地。",
+      "feature_count": 92,
+      "geometry_types": {
+        "LineString": 1,
+        "MultiPolygon": 1,
+        "Polygon": 90
+      },
+      "bbox": [
+        113.9192848,
+        22.5281387,
+        113.9432136,
+        22.54557
+      ]
+    },
+    "sports": {
+      "file": "data/geojson/layers/sports.geojson",
+      "description": "运动场、球场、跑道、游泳馆/池、体育场馆等体育设施。",
+      "feature_count": 33,
+      "geometry_types": {
+        "Polygon": 33
+      },
+      "bbox": [
+        113.9233902,
+        22.5291158,
+        113.9400388,
+        22.541891
+      ]
+    },
+    "landuse": {
+      "file": "data/geojson/layers/landuse.geojson",
+      "description": "其他土地利用面，如住宅、商业、施工、军事用地等。",
+      "feature_count": 44,
+      "geometry_types": {
+        "Polygon": 44
+      },
+      "bbox": [
+        113.9227606,
+        22.5255001,
+        113.9405749,
+        22.5446282
+      ]
+    },
+    "barriers": {
+      "file": "data/geojson/layers/barriers.geojson",
+      "description": "围墙、栅栏等线状 barrier=* 要素。",
+      "feature_count": 20,
+      "geometry_types": {
+        "LineString": 20
+      },
+      "bbox": [
+        113.9233397,
+        22.5295971,
+        113.9386071,
+        22.5439989
+      ]
+    },
+    "gates": {
+      "file": "data/geojson/layers/gates.geojson",
+      "description": "校门、出入口、门禁节点（barrier=gate / entrance=*）。",
+      "feature_count": 65,
+      "geometry_types": {
+        "Point": 65
+      },
+      "bbox": [
+        113.9231817,
+        22.5269188,
+        113.9403084,
+        22.5445228
+      ]
+    },
+    "transit": {
+      "file": "data/geojson/layers/transit.geojson",
+      "description": "公交站、地铁站、地铁出入口、站台等公共交通节点。",
+      "feature_count": 67,
+      "geometry_types": {
+        "Point": 67
+      },
+      "bbox": [
+        113.9239261,
+        22.5280104,
+        113.9417505,
+        22.5433577
+      ]
+    },
+    "pois": {
+      "file": "data/geojson/layers/pois.geojson",
+      "description": "有名称或 POI 标签的兴趣点（点/面混合几何），如停车场、餐厅、服务设施。",
+      "feature_count": 108,
+      "geometry_types": {
+        "Point": 82,
+        "Polygon": 26
+      },
+      "bbox": [
+        113.9233378,
+        22.5287835,
+        113.9403785,
+        22.5441374
+      ]
+    },
+    "misc": {
+      "file": "data/geojson/layers/misc.geojson",
+      "description": "未能归入以上专题图层、但带有标签的要素（辅助完整性检查）。",
+      "feature_count": 19,
+      "geometry_types": {
+        "LineString": 17,
+        "Polygon": 2
+      },
+      "bbox": [
+        113.9194417,
+        22.52444,
+        113.9410061,
+        22.5554057
+      ]
+    }
+  },
+  "combined_feature_count": 1715,
+  "osm_xml_counts": {
+    "node": 12145,
+    "way": 1534,
+    "relation": 45
+  },
+  "conversion_notes": [
+    "All geometries are derived from the downloaded OSM snapshot; no external geometry was added.",
+    "OSM multipolygon/building relations were assembled; building:part features are kept separate.",
+    "Name resolution order: name > name:zh > name:zh-Hans > name:en.",
+    "A feature's campus/in_campus fields are based on whether its representative point falls inside the main campus relation or the Canghai campus polygon; they are approximate flags for mixed/edge features.",
+    "Lengths/areas are planar approximations in metres computed around the map's mid-latitude; use a geodesic library when survey-grade accuracy is needed.",
+    "Properties keep original OSM keys (including keys with colons) and add osm_type, osm_id, layer, category, label, in_campus, campus, center_lon/center_lat (approximate representative point), plus length_m/area_m2 where meaningful."
+  ],
+  "conversion_summary": {
+    "ignored_relations": {
+      "restriction": 4,
+      "site": 1,
+      "public_transport": 3
+    },
+    "outline_way_ids": 4,
+    "outline_rel_ids": 2,
+    "warnings": [
+      "Skipped building part way/1023940395: self-intersecting ring in the OSM source"
+    ]
+  }
+}

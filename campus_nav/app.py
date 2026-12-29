@@ -6,15 +6,24 @@
 
 from __future__ import annotations
 
+import importlib
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
+import visualizer as _visualizer_mod
 from astar import HeuristicName, SearchMode, SearchResult, astar_search
 from dijkstra import dijkstra_search
 from graph import CampusGraph, EdgeKey, load_backdrop
-from visualizer import build_campus_map_figure
+
+# 确保在 Streamlit Cloud 仅热更新 app.py 而未重启进程时，同目录的 visualizer.py 也能即时生效
+_VIS_PATH = Path(_visualizer_mod.__file__).resolve()
+_VIS_MTIME = _VIS_PATH.stat().st_mtime_ns
+if getattr(_visualizer_mod, "_LOADED_MTIME", None) != _VIS_MTIME:
+    _visualizer_mod = importlib.reload(_visualizer_mod)
+    _visualizer_mod._LOADED_MTIME = _VIS_MTIME
+build_campus_map_figure = _visualizer_mod.build_campus_map_figure
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_PATH = BASE_DIR / "data" / "campus.json"
@@ -175,7 +184,7 @@ def main() -> None:
             show_search_process=False,
             show_poi_labels=show_poi_labels,
         )
-        st.plotly_chart(preview_fig, width="stretch", config=PLOTLY_MAP_CONFIG)
+        st.plotly_chart(preview_fig, width="stretch", theme=None, config=PLOTLY_MAP_CONFIG)
         return
 
     # 执行规划与对比计算
@@ -280,7 +289,7 @@ def main() -> None:
         show_search_process=show_search_process,
         show_poi_labels=show_poi_labels,
     )
-    st.plotly_chart(map_fig, width="stretch", config=PLOTLY_MAP_CONFIG)
+    st.plotly_chart(map_fig, width="stretch", theme=None, config=PLOTLY_MAP_CONFIG)
 
     # 途径建筑/节点序列展示
     if astar_res.reachable and astar_res.path:

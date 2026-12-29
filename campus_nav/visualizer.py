@@ -124,50 +124,39 @@ def build_campus_map_figure(
         else set()
     )
 
-    # 1. 可选 OSM 轻量化底图轮廓（校区地面与边界、运动场、湖泊水体、建筑阴影与建筑轮廓）
+    # 1. 可选 OSM 轻量化底图轮廓（参考清新低饱和校园地图配色：柔和地面、鼠尾草绿操场、雾蓝水体、暖石色建筑与柔和细边）
     if show_backdrop and backdrop:
         _add_polygon_layer(
             fig,
             backdrop.get("boundaries", []),
-            fill_color="rgba(235, 231, 222, 0.96)",
-            line_color="#334155",
-            line_width=2.2,
-            line_dash="dash",
+            fill_color="rgba(243, 245, 241, 0.98)",
+            line_color="rgba(154, 165, 154, 0.85)",
+            line_width=1.4,
+            line_dash="dot",
             name="校区边界",
         )
         _add_polygon_layer(
             fig,
             backdrop.get("sports", []),
-            fill_color="rgba(74, 222, 128, 0.62)",
-            line_color="#15803d",
-            line_width=1.4,
+            fill_color="rgba(194, 208, 182, 0.85)",
+            line_color="rgba(154, 173, 141, 0.9)",
+            line_width=0.9,
             name="运动场",
         )
         _add_polygon_layer(
             fig,
             backdrop.get("water", []),
-            fill_color="rgba(56, 189, 248, 0.85)",
-            line_color="#0369a1",
-            line_width=1.5,
+            fill_color="rgba(173, 198, 209, 0.92)",
+            line_color="rgba(137, 170, 184, 0.9)",
+            line_width=1.0,
             name="湖泊水体",
         )
-        # 建筑投影层，增强立体感与辨识度
         _add_polygon_layer(
             fig,
             backdrop.get("buildings", []),
-            fill_color="rgba(15, 23, 42, 0.34)",
-            line_color="rgba(15, 23, 42, 0.0)",
-            line_width=0.0,
-            name="建筑阴影",
-            offset_x=5.0,
-            offset_y=-5.0,
-        )
-        _add_polygon_layer(
-            fig,
-            backdrop.get("buildings", []),
-            fill_color="rgba(154, 143, 129, 0.95)",
-            line_color="#3f3a34",
-            line_width=1.5,
+            fill_color="rgba(206, 203, 194, 0.96)",
+            line_color="rgba(168, 165, 156, 0.92)",
+            line_width=0.85,
             name="建筑轮廓",
         )
 
@@ -210,13 +199,13 @@ def build_campus_map_figure(
             normal_x.append(None)
             normal_y.append(None)
 
-    # 浅白路缘底层 + 深石板灰中线，使路网在深色建筑与地面间清晰利落
+    # 柔和白色路缘 + 雅致中灰中线，兼顾路网清晰度与整体柔和观感
     fig.add_trace(
         go.Scatter(
             x=normal_x,
             y=normal_y,
             mode="lines",
-            line=dict(color="rgba(255, 255, 255, 0.88)", width=3.8),
+            line=dict(color="rgba(255, 255, 255, 0.9)", width=3.2),
             hoverinfo="skip",
             showlegend=False,
         )
@@ -226,7 +215,7 @@ def build_campus_map_figure(
             x=normal_x,
             y=normal_y,
             mode="lines",
-            line=dict(color="#334155", width=2.2),
+            line=dict(color="#8b958f", width=1.75),
             hoverinfo="skip",
             name="校园步行道路",
         )
@@ -238,7 +227,7 @@ def build_campus_map_figure(
                 x=stairs_x,
                 y=stairs_y,
                 mode="lines",
-                line=dict(color="#c2410c", width=2.2, dash="dot"),
+                line=dict(color="#c97b4b", width=1.8, dash="dot"),
                 hoverinfo="skip",
                 name="台阶路段（非无障碍）",
             )
@@ -276,7 +265,7 @@ def build_campus_map_figure(
             x=[n.x for n in junction_nodes],
             y=[n.y for n in junction_nodes],
             mode="markers",
-            marker=dict(size=4.5, color="#1e293b", opacity=0.8),
+            marker=dict(size=4.0, color="#78827c", opacity=0.72),
             text=[f"{n.name} ({n.id})<br>坐标: ({n.x:.1f}m, {n.y:.1f}m)" for n in junction_nodes],
             hovertemplate="%{text}<extra></extra>",
             name="路网路口节点",
@@ -442,18 +431,18 @@ def build_campus_map_figure(
         xaxis=dict(
             title="东西向相对坐标（米）",
             showgrid=True,
-            gridcolor="rgba(100, 116, 139, 0.25)",
+            gridcolor="rgba(148, 160, 148, 0.24)",
             zeroline=False,
         ),
         yaxis=dict(
             title="南北向相对坐标（米）",
             showgrid=True,
-            gridcolor="rgba(100, 116, 139, 0.25)",
+            gridcolor="rgba(148, 160, 148, 0.24)",
             zeroline=False,
             scaleanchor="x",
             scaleratio=1,
         ),
-        plot_bgcolor="#d5dde6",
+        plot_bgcolor="#dde4da",
         paper_bgcolor="#ffffff",
         height=690,
         margin=dict(l=52, r=18, t=68, b=48),

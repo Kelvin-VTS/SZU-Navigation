@@ -6,7 +6,6 @@
 
 from __future__ import annotations
 
-import math
 from pathlib import Path
 
 import pandas as pd
@@ -15,11 +14,18 @@ import streamlit as st
 from astar import HeuristicName, SearchMode, SearchResult, astar_search
 from dijkstra import dijkstra_search
 from graph import CampusGraph, EdgeKey, load_backdrop
-from visualizer import build_campus_map_figure, build_comparison_bar_figure
+from visualizer import build_campus_map_figure
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_PATH = BASE_DIR / "data" / "campus.json"
 BACKDROP_PATH = BASE_DIR / "data" / "campus_backdrop.json"
+
+PLOTLY_MAP_CONFIG: dict[str, object] = {
+    "scrollZoom": True,
+    "displaylogo": False,
+    "doubleClick": "reset",
+    "modeBarButtonsToRemove": ["lasso2d", "select2d", "autoScale2d"],
+}
 
 
 @st.cache_resource
@@ -43,8 +49,19 @@ def main() -> None:
     """渲染 Streamlit 交互主页面。"""
     st.set_page_config(
         page_title="基于 A* 算法的校园地图导航可视化系统",
-        page_icon="🗺️",
         layout="wide",
+    )
+
+    st.markdown(
+        """
+        <style>
+        .block-container {
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
     )
 
     graph, backdrop = get_campus_data()
@@ -69,10 +86,9 @@ def main() -> None:
     }
     edge_options = list(edge_label_to_key.keys())
 
-    st.title("🗺️ 基于 A* 算法的校园地图导航可视化系统")
+    st.title("基于 A* 算法的校园地图导航可视化系统")
     st.caption(
         f"数据来源：{graph.meta.get('campus_name', '校园路网')} · "
-        f"{len(graph.nodes)} 个路网节点 · {len(graph.edges)} 条步行道路 · {len(graph.pois)} 个建筑/地标 POI · "
         f"© OpenStreetMap contributors (ODbL 1.0)"
     )
 
@@ -93,9 +109,9 @@ def main() -> None:
         heuristic_label = st.selectbox(
             "A* 启发式函数",
             options=[
-                "欧氏距离（推荐，紧致可采纳）",
-                "切比雪夫距离（弱启发式对比）",
-                "零启发式 h=0（退化为 Dijkstra）",
+                "欧氏距离",
+                "切比雪夫距离",
+                "零启发式 h=0",
             ],
             index=0,
         )
@@ -128,7 +144,7 @@ def main() -> None:
         show_backdrop = st.checkbox("显示校园建筑与湖泊底图轮廓", value=True)
         show_poi_labels = st.checkbox("显示全部 POI 文字标签", value=True)
 
-        plan_clicked = st.button("🚀 规划路径", type="primary", width="stretch")
+        plan_clicked = st.button("规划路径", type="primary", width="stretch")
 
     # 持久化最近一次规划参数，避免切换显示选项时结果丢失
     if "has_planned" not in st.session_state:
@@ -147,7 +163,7 @@ def main() -> None:
 
     # 未点击规划前：展示校园全貌路网并提示操作
     if not st.session_state.has_planned:
-        st.info("请在左侧选择起点建筑、终点建筑、模式与封路条件，然后点击 **「规划路径」** 查看最优路线与 A* / Dijkstra 性能对比。")
+        st.info("请在左侧选择起点建筑、终点建筑、模式与封路条件，然后点击 **「规划路径」** 查看最优路线。地图支持鼠标滚轮缩放与左键拖拽平移。")
         preview_fig = build_campus_map_figure(
             graph=graph,
             search_result=None,
@@ -159,7 +175,7 @@ def main() -> None:
             show_search_process=False,
             show_poi_labels=show_poi_labels,
         )
-        st.plotly_chart(preview_fig, width="stretch")
+        st.plotly_chart(preview_fig, width="stretch", config=PLOTLY_MAP_CONFIG)
         return
 
     # 执行规划与对比计算
@@ -174,7 +190,7 @@ def main() -> None:
     start_id = graph.get_poi_node_id(start_name)
     goal_id = graph.get_poi_node_id(goal_name)
 
-    # 运行用户选定的 A*、欧氏 A*、切比雪夫 A* 与 Dijkstra 以便全面对比
+    # 运行用户选定的 A*、欧氏 A* 与 Dijkstra（用于顶栏扩展节点对比与模式切换提示）
     astar_res: SearchResult = astar_search(
         graph,
         start_id,
@@ -195,19 +211,6 @@ def main() -> None:
             blocked_edges=active_blocked,
             accessible_only=active_accessible,
             heuristic="euclidean",
-        )
-    )
-    astar_cheb_res = (
-        astar_res
-        if active_heuristic == "chebyshev"
-        else astar_search(
-            graph,
-            start_id,
-            goal_id,
-            mode=active_mode,
-            blocked_edges=active_blocked,
-            accessible_only=active_accessible,
-            heuristic="chebyshev",
         )
     )
     dijkstra_res: SearchResult = dijkstra_search(
@@ -277,15 +280,14 @@ def main() -> None:
         show_search_process=show_search_process,
         show_poi_labels=show_poi_labels,
     )
-    st.plotly_chart(map_fig, width="stretch")
+    st.plotly_chart(map_fig, width="stretch", config=PLOTLY_MAP_CONFIG)
 
     # 途径建筑/节点序列展示
     if astar_res.reachable and astar_res.path:
-        st.subheader("📍 经过的节点与建筑序列")
-        node_labels = [
-            f"{graph.nodes[nid].name}（{nid}）" for nid in astar_res.path
-        ]
-        st.markdown(" ➡️ ".join(node_labels))
+        st.subheader("经过的节点与建筑序列")
+        node_labels = [graph.nodes[nid].name for nid in astar_res.path]
+        with st.container(border=True):
+            st.markdown(" —— ".join(node_labels))
 
         if len(astar_res.path) >= 2:
             with st.expander("查看分段步行详情", expanded=False):
@@ -305,59 +307,6 @@ def main() -> None:
                         }
                     )
                 st.dataframe(pd.DataFrame(seg_rows), width="stretch", hide_index=True)
-
-    # ===== A* 与 Dijkstra 对比分析区 =====
-    st.divider()
-    st.subheader("📊 A* 与 Dijkstra 搜索效率对比")
-
-    cost_unit = "米" if active_mode == "distance" else "秒"
-    cost_match = (
-        astar_euclid_res.reachable == dijkstra_res.reachable
-        and (
-            not astar_euclid_res.reachable
-            or math.isclose(
-                astar_euclid_res.total_cost or 0.0,
-                dijkstra_res.total_cost or 0.0,
-                abs_tol=0.15,
-            )
-        )
-    )
-
-    compare_items = [
-        ("A*（欧氏启发式）", astar_euclid_res),
-        ("A*（切比雪夫启发式）", astar_cheb_res),
-        ("Dijkstra（无启发式）", dijkstra_res),
-    ]
-    rows = []
-    base_exp = dijkstra_res.expanded_nodes
-    for label, res in compare_items:
-        saved = (
-            f"{(1.0 - res.expanded_nodes / base_exp) * 100.0:.1f}%"
-            if base_exp > 0
-            else "0.0%"
-        )
-        rows.append(
-            {
-                "算法 / 策略": label,
-                "可达状态": "可达" if res.reachable else "不可达",
-                f"最优总代价({cost_unit})": f"{res.total_cost:.1f}" if res.total_cost is not None else "—",
-                "总距离(米)": f"{res.total_distance:.1f}" if res.total_distance is not None else "—",
-                "预计时间(秒)": f"{res.total_time:.1f}" if res.total_time is not None else "—",
-                "扩展节点数": res.expanded_nodes,
-                "较 Dijkstra 削减": saved,
-            }
-        )
-
-    left_col, right_col = st.columns([1.25, 1.0])
-    with left_col:
-        st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
-        if cost_match:
-            st.caption("✅ 校验通过：A*（可采纳启发式）与 Dijkstra 求得的路径总代价完全一致。")
-        else:
-            st.warning("⚠️ 检测到 A* 与 Dijkstra 代价存在差异，请检查启发式可采纳性。")
-    with right_col:
-        bar_fig = build_comparison_bar_figure(compare_items)
-        st.plotly_chart(bar_fig, width="stretch")
 
 
 if __name__ == "__main__":

@@ -53,6 +53,8 @@ def _add_polygon_layer(
     line_width: float = 0.8,
     line_dash: str = "solid",
     name: str = "底图",
+    offset_x: float = 0.0,
+    offset_y: float = 0.0,
 ) -> None:
     """将一组多边形合并为少量 Plotly Scatter trace 以保持流畅交互。"""
     if not polygons:
@@ -64,10 +66,10 @@ def _add_polygon_layer(
         if len(ring) < 3:
             continue
         for pt in ring:
-            xs.append(pt[0])
-            ys.append(pt[1])
-        xs.append(ring[0][0])
-        ys.append(ring[0][1])
+            xs.append(pt[0] + offset_x)
+            ys.append(pt[1] + offset_y)
+        xs.append(ring[0][0] + offset_x)
+        ys.append(ring[0][1] + offset_y)
         xs.append(None)
         ys.append(None)
 
@@ -122,39 +124,50 @@ def build_campus_map_figure(
         else set()
     )
 
-    # 1. 可选 OSM 轻量化底图轮廓（校区边界、建筑、运动场、文山湖等水体）
+    # 1. 可选 OSM 轻量化底图轮廓（校区边界、运动场、湖泊水体、建筑阴影与建筑轮廓）
     if show_backdrop and backdrop:
         _add_polygon_layer(
             fig,
             backdrop.get("boundaries", []),
-            fill_color="rgba(241, 245, 249, 0.45)",
-            line_color="rgba(148, 163, 184, 0.85)",
-            line_width=1.4,
+            fill_color="rgba(255, 255, 255, 0.94)",
+            line_color="rgba(100, 116, 139, 0.9)",
+            line_width=1.6,
             line_dash="dot",
             name="校区边界",
         )
         _add_polygon_layer(
             fig,
             backdrop.get("sports", []),
-            fill_color="rgba(187, 247, 208, 0.45)",
-            line_color="rgba(134, 239, 172, 0.8)",
-            line_width=0.8,
+            fill_color="rgba(134, 239, 172, 0.58)",
+            line_color="rgba(34, 197, 94, 0.85)",
+            line_width=1.0,
             name="运动场",
         )
         _add_polygon_layer(
             fig,
             backdrop.get("water", []),
-            fill_color="rgba(186, 230, 253, 0.72)",
-            line_color="rgba(56, 189, 248, 0.75)",
-            line_width=1.0,
+            fill_color="rgba(125, 211, 252, 0.80)",
+            line_color="rgba(2, 132, 199, 0.85)",
+            line_width=1.1,
             name="湖泊水体",
+        )
+        # 建筑轻投影层，增强立体感与辨识度
+        _add_polygon_layer(
+            fig,
+            backdrop.get("buildings", []),
+            fill_color="rgba(71, 85, 105, 0.22)",
+            line_color="rgba(71, 85, 105, 0.0)",
+            line_width=0.0,
+            name="建筑阴影",
+            offset_x=4.0,
+            offset_y=-4.0,
         )
         _add_polygon_layer(
             fig,
             backdrop.get("buildings", []),
-            fill_color="rgba(226, 222, 213, 0.65)",
-            line_color="rgba(203, 197, 187, 0.85)",
-            line_width=0.6,
+            fill_color="rgba(214, 206, 194, 0.92)",
+            line_color="rgba(120, 113, 108, 0.95)",
+            line_width=1.15,
             name="建筑轮廓",
         )
 
@@ -197,12 +210,23 @@ def build_campus_map_figure(
             normal_x.append(None)
             normal_y.append(None)
 
+    # 浅白路缘底层 + 清晰石板灰中线，使路网在建筑间更锐利
     fig.add_trace(
         go.Scatter(
             x=normal_x,
             y=normal_y,
             mode="lines",
-            line=dict(color="#94a3b8", width=1.8),
+            line=dict(color="rgba(255, 255, 255, 0.78)", width=3.4),
+            hoverinfo="skip",
+            showlegend=False,
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=normal_x,
+            y=normal_y,
+            mode="lines",
+            line=dict(color="#64748b", width=2.0),
             hoverinfo="skip",
             name="校园步行道路",
         )
@@ -214,7 +238,7 @@ def build_campus_map_figure(
                 x=stairs_x,
                 y=stairs_y,
                 mode="lines",
-                line=dict(color="#d97706", width=1.8, dash="dot"),
+                line=dict(color="#d97706", width=2.0, dash="dot"),
                 hoverinfo="skip",
                 name="台阶路段（非无障碍）",
             )
@@ -252,7 +276,7 @@ def build_campus_map_figure(
             x=[n.x for n in junction_nodes],
             y=[n.y for n in junction_nodes],
             mode="markers",
-            marker=dict(size=4.5, color="#64748b", opacity=0.75),
+            marker=dict(size=4.5, color="#475569", opacity=0.72),
             text=[f"{n.name} ({n.id})<br>坐标: ({n.x:.1f}m, {n.y:.1f}m)" for n in junction_nodes],
             hovertemplate="%{text}<extra></extra>",
             name="路网路口节点",
@@ -370,7 +394,7 @@ def build_campus_map_figure(
             marker=dict(size=8, color=poi_colors, line=dict(color="#ffffff", width=1.4)),
             text=[p.name for p in pois] if show_poi_labels else None,
             textposition="top center",
-            textfont=dict(size=10, color="#1e293b"),
+            textfont=dict(size=10.5, color="#0f172a"),
             hovertext=poi_hover,
             hovertemplate="%{hovertext}<extra></extra>",
             name="校园建筑 / POI",
@@ -412,33 +436,37 @@ def build_campus_map_figure(
 
     campus_title = graph.meta.get("campus_name", "校园地图导航路网")
     fig.update_layout(
-        title=dict(text=f"{campus_title} · 步行路径规划可视化", x=0.01, font=dict(size=16)),
+        title=dict(text=f"{campus_title}", x=0.01, font=dict(size=16, color="#0f172a")),
+        dragmode="pan",
+        uirevision="campus_map",
         xaxis=dict(
             title="东西向相对坐标（米）",
             showgrid=True,
-            gridcolor="rgba(226, 232, 240, 0.7)",
+            gridcolor="rgba(148, 163, 184, 0.28)",
             zeroline=False,
         ),
         yaxis=dict(
             title="南北向相对坐标（米）",
             showgrid=True,
-            gridcolor="rgba(226, 232, 240, 0.7)",
+            gridcolor="rgba(148, 163, 184, 0.28)",
             zeroline=False,
             scaleanchor="x",
             scaleratio=1,
         ),
-        plot_bgcolor="#f8fafc",
+        plot_bgcolor="#eef2f6",
         paper_bgcolor="#ffffff",
-        height=700,
-        margin=dict(l=45, r=20, t=55, b=45),
+        height=680,
+        margin=dict(l=48, r=18, t=54, b=46),
         legend=dict(
             orientation="h",
             yanchor="bottom",
             y=1.01,
             xanchor="right",
             x=1.0,
-            bgcolor="rgba(255,255,255,0.85)",
-            font=dict(size=11),
+            bgcolor="rgba(255, 255, 255, 0.9)",
+            bordercolor="rgba(203, 213, 225, 0.75)",
+            borderwidth=1,
+            font=dict(size=11, color="#1e293b"),
         ),
         hovermode="closest",
     )

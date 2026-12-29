@@ -2,7 +2,9 @@
 
 基于 **深圳大学（粤海校区 + 沧海校区）OpenStreetMap 真实地图数据** 构建的校园步行路径规划与算法可视化系统。使用 **Python + Streamlit + Plotly + NetworkX** 开发，核心 **A\*** 与 **Dijkstra** 算法均基于 `heapq` 优先队列自主实现。
 
-> 🌐 **在线体验地址**：部署完成后将在此处更新直达链接（通过 Streamlit Community Cloud 托管）。
+> 🌐 **在线体验地址（直接点击访问）**：[https://szu-navigation.streamlit.app/](https://szu-navigation.streamlit.app/)
+>
+> 📦 **GitHub 仓库**：[https://github.com/Kelvin-VTS/SZU-Navigation](https://github.com/Kelvin-VTS/SZU-Navigation)（推送代码到 `main` 分支后，在线站点会自动重新部署）
 
 ![深圳大学粤海校区地图预览](osm/preview/szu_yuehai_map.png)
 
@@ -38,7 +40,7 @@ SZU-Navigation/
 │   ├── scripts/                 # 数据下载、转换、校验与渲染脚本
 │   └── README.md                # OSM 数据详细文档
 ├── requirements.txt             # Python 依赖（供云端部署与本地安装使用）
-├── start_app.bat                # Windows 快捷入口
+├── start_app.bat                # Windows 快捷入口（双击直接打开在线展示网址）
 └── .streamlit/config.toml       # Streamlit 配置
 ```
 
